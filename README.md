@@ -38,7 +38,32 @@ From source `s`, run BFS level by level. At level `t`, every non-tree edge falls
 
 **Parallelism:** multiple sources advance in lockstep. The batched kernel assigns four lanes per vertex for graphs of maximum degree at most four and a full warp otherwise. It packs the next frontier directly on the GPU and reduces cycle candidates across the entire level. Device memory holds the CSR, level arrays and queues. Each level returns an eight-byte result to pinned host memory.
 
-See the [T4 profiling report](profile_output/REPORT.md) for benchmark inputs, Nsight Compute counters and Unified Memory migration measurements.
+See the [T4 profiling report](profile_output/REPORT.md) and [NetworkX 3.7 comparison](profile_output/networkx_compare.md) for benchmark inputs, Nsight Compute counters, and Unified Memory migration measurements.
+
+![Tesla T4 optimization and NetworkX 3.7 comparison](profile_output/cuda_girth_t4_tuning.png)
+
+#### Latest Tesla T4 (sm_75) Results — `0ab0b6e`
+
+**vs. UM Baseline** (end-to-end `girth_all_sources` median, 21 runs):
+
+| Graph | V / E | UM Baseline | Tuned (`0ab0b6e`) | Speedup |
+|-------|------:|------------:|------------------:|--------:|
+| `C512` (sparse cycle) | 512 / 512 | 368.316 ms | 5.405 ms | **68.14×** |
+| `64×64` grid (random ID) | 4096 / 8064 | 77.764 ms | 4.237 ms | **18.35×** |
+| `64×64` grid (ordered) | 4096 / 8064 | 78.502 ms | 5.229 ms | **15.01×** |
+| Star (1024V) | 1024 / 1023 | 15.314 ms | 1.967 ms | **7.79×** |
+| `K256,256` (dense) | 512 / 65536 | 6.412 ms | 0.874 ms | **7.34×** |
+
+**vs. NetworkX 3.7** (same graphs, verified girth match; `nx` solve = existing `nx.Graph`, `cuda` solve = CUDA events, e2e = build from in-memory edge list + solve):
+
+| Graph | V / E | Girth (NX / CUDA) | NX Solve | CUDA Solve | Solve Speedup | NX E2E | CUDA E2E | E2E Speedup |
+|-------|------:|------------------:|---------:|-----------:|--------------:|-------:|---------:|------------:|
+| `K256,256` | 512 / 65536 | 4 / 4 | 14,468.6 ms | 1.133 ms | **12,770×** | 14,568.6 ms | 2.605 ms | **5,593×** |
+| Star (1024V) | 1024 / 1023 | ∞ / 0 | 611.2 ms | 1.913 ms | **319.5×** | 627.7 ms | 3.271 ms | **191.9×** |
+| `C512` | 512 / 512 | 512 / 512 | 270.7 ms | 5.560 ms | **48.7×** | 299.3 ms | 6.534 ms | **45.8×** |
+| `64×64` grid (random ID) | 4096 / 8064 | 4 / 4 | 52.0 ms | 5.267 ms | **9.9×** | 61.5 ms | 8.167 ms | **7.5×** |
+| `64×64` grid (ordered) | 4096 / 8064 | 4 / 4 | 48.4 ms | 5.284 ms | **9.2×** | 56.6 ms | 8.134 ms | **7.0×** |
+| 8-regular random (2000V) | 2000 / 8000 | 3 / 3 | 17.2 ms | 3.211 ms | **5.3×** | 24.9 ms | 4.405 ms | **5.7×** |
 
 Non-tree edge detection uses a dual-path approach: a fast snapshot read of the neighbor's level, plus an `atomicCAS` whose return value catches cross-block races. This guarantees zero missed detections without global barriers.
 
