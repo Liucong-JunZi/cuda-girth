@@ -2,6 +2,7 @@
 #include "cuda_girth/bfs_state.h"
 #include "cuda_girth/csr_graph.h"
 #include <vector>
+#include <cuda_runtime.h>
 
 using namespace cuda_girth;
 
@@ -16,12 +17,15 @@ TEST(BfsState, InitAndFree) {
     EXPECT_EQ(state.source, 0);
     EXPECT_EQ(state.current_level, 0);
     EXPECT_EQ(state.frontier_size, 1);
-    EXPECT_EQ(state.frontier[0], 0);
-    EXPECT_EQ(state.levels[0], 0);
+    int32_t first, levels[3];
+    ASSERT_EQ(cudaMemcpy(&first, state.frontier, sizeof(first), cudaMemcpyDeviceToHost), cudaSuccess);
+    ASSERT_EQ(cudaMemcpy(levels, state.levels, sizeof(levels), cudaMemcpyDeviceToHost), cudaSuccess);
+    EXPECT_EQ(first, 0);
+    EXPECT_EQ(levels[0], 0);
 
     // All other vertices unvisited
     for (int v = 1; v < 3; ++v) {
-        EXPECT_EQ(state.levels[v], -1);
+        EXPECT_EQ(levels[v], -1);
     }
 }
 

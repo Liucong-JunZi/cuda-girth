@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include "cuda_girth/csr_graph.h"
+#include "cuda_girth/timer.h"
 
 namespace cuda_girth {
 
@@ -36,12 +37,20 @@ void write_csr_text(const CsrGraph& graph, const std::string& path) {
     FILE* f = fopen(path.c_str(), "w");
     if (!f) throw std::runtime_error("Cannot write: " + path);
 
+    int32_t* cols = nullptr;
+    if (graph.num_edges) {
+        size_t bytes = size_t(graph.num_edges) * sizeof(int32_t);
+        CUDA_CHECK(cudaMallocHost(&cols, bytes));
+        CUDA_CHECK(cudaMemcpyAsync(cols, graph.col_ind, bytes, cudaMemcpyDeviceToHost));
+        CUDA_CHECK(cudaStreamSynchronize(nullptr));
+    }
     fprintf(f, "%d %d\n", graph.num_vertices, graph.num_edges);
     for (int32_t v = 0; v < graph.num_vertices; ++v) {
         for (int32_t e = graph.begin(v); e < graph.end(v); ++e) {
-            fprintf(f, "%d %d\n", v, graph.col_ind[e]);
+            fprintf(f, "%d %d\n", v, cols[e]);
         }
     }
+    if (cols) CUDA_CHECK(cudaFreeHost(cols));
     fclose(f);
 }
 

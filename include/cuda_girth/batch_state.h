@@ -1,38 +1,26 @@
 #pragma once
 #include <cstdint>
-#include "cuda_girth/csr_graph.h"
+#include <cuda_runtime.h>
+#include "cuda_girth/bfs_state.h"
 
 namespace cuda_girth {
 
-/// Multi-source BFS state for lockstep batched execution.
-/// S sources share a single kernel launch per level.
+/// Each compact queue entry holds (batch-local source, vertex).
 struct BatchState {
-    int32_t num_sources;
-    int32_t num_vertices;
-    int32_t current_level;
+    int32_t num_sources = 0;
+    int32_t num_vertices = 0;
+    int32_t current_level = 0;
+    int32_t batch_start = 0;
+    int32_t total_frontier_size = 0;
+    int32_t* levels = nullptr;
+    int2* frontier = nullptr;
+    int2* next_frontier = nullptr;
+    BatchResult* result = nullptr;
 
-    // ---- per-source arrays (flat, unified memory) ----
-    int32_t* levels;              // [S * V]       BFS level per (source, vertex)
-    int32_t* min_cycle;           // [S]           result per source
-    int32_t* active;              // [S]           1=running, 0=done
-    int32_t* next_size;           // [S]           next frontier size counter
-    int32_t* next_frontier;       // [S * V]       next level output buffer
-
-    // ---- compact frontier (rebuilt each level by host) ----
-    int32_t* source_ids;          // [total_frontier]   per-warp source owner
-    int32_t* frontier;            // [total_frontier]   per-warp vertex
-    int32_t  total_frontier_size;
-
-    // ---- source vertex range ----
-    int32_t batch_start;          // first source id in this batch
-
-    BatchState();
+    BatchState() = default;
     ~BatchState();
-
-    void init(int32_t batch_start_, int32_t batch_size,
-              const CsrGraph& graph);
+    void init(int32_t batch_start_, int32_t batch_size, const CsrGraph& graph);
     void free();
-
     BatchState(BatchState&&) noexcept;
     BatchState& operator=(BatchState&&) noexcept;
     BatchState(const BatchState&) = delete;

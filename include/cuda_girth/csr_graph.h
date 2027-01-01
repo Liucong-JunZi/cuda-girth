@@ -5,13 +5,14 @@
 
 namespace cuda_girth {
 
-/// Compressed Sparse Row representation, zero-copy portable to device.
-/// Allocates unified memory so both host and kernel can access.
+/// Device CSR with a host index for degree/begin/end queries.
 struct CsrGraph {
     int32_t  num_vertices;
     int32_t  num_edges;       // directed count (== 2 * |E| for undirected)
     int32_t* row_ptr;         // size num_vertices + 1
     int32_t* col_ind;         // size num_edges
+    int32_t* host_rows = nullptr;
+    int32_t  max_degree = 0;
     bool     owns_memory;
 
     CsrGraph() : num_vertices(0), num_edges(0),
@@ -30,23 +31,29 @@ struct CsrGraph {
         , num_edges(other.num_edges)
         , row_ptr(other.row_ptr)
         , col_ind(other.col_ind)
+        , host_rows(other.host_rows)
+        , max_degree(other.max_degree)
         , owns_memory(false) {}
 
     CsrGraph& operator=(const CsrGraph&) = delete;
 
     /// Number of neighbours of vertex v.
     __host__ __device__ inline int32_t degree(int32_t v) const {
-        return row_ptr[v + 1] - row_ptr[v];
+        return end(v) - begin(v);
     }
 
     /// First edge index of vertex v.
     __host__ __device__ inline int32_t begin(int32_t v) const {
+#ifdef __CUDA_ARCH__
         return row_ptr[v];
+#else
+        return host_rows[v];
+#endif
     }
 
     /// Past-the-end edge index of vertex v.
     __host__ __device__ inline int32_t end(int32_t v) const {
-        return row_ptr[v + 1];
+        return begin(v + 1);
     }
 };
 

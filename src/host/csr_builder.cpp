@@ -1,7 +1,7 @@
 #include "cuda_girth/csr_graph.h"
 #include "cuda_girth/timer.h"
 #include <algorithm>
-#include <cstring>
+#include <utility>
 
 namespace cuda_girth {
 
@@ -9,35 +9,23 @@ CsrGraph::~CsrGraph() {
     if (owns_memory) {
         CUDA_CHECK(cudaFree(row_ptr));
         CUDA_CHECK(cudaFree(col_ind));
+        CUDA_CHECK(cudaFreeHost(host_rows));
     }
 }
 
-CsrGraph::CsrGraph(CsrGraph&& other) noexcept
-    : num_vertices(other.num_vertices)
-    , num_edges(other.num_edges)
-    , row_ptr(other.row_ptr)
-    , col_ind(other.col_ind)
-    , owns_memory(other.owns_memory)
-{
-    other.owns_memory = false;
-    other.row_ptr = nullptr;
-    other.col_ind = nullptr;
+CsrGraph::CsrGraph(CsrGraph&& other) noexcept : CsrGraph() {
+    *this = std::move(other);
 }
 
 CsrGraph& CsrGraph::operator=(CsrGraph&& other) noexcept {
     if (this != &other) {
-        if (owns_memory) {
-            cudaFree(row_ptr);
-            cudaFree(col_ind);
-        }
-        num_vertices = other.num_vertices;
-        num_edges    = other.num_edges;
-        row_ptr      = other.row_ptr;
-        col_ind      = other.col_ind;
-        owns_memory  = other.owns_memory;
-        other.owns_memory = false;
-        other.row_ptr = nullptr;
-        other.col_ind = nullptr;
+        std::swap(num_vertices, other.num_vertices);
+        std::swap(num_edges, other.num_edges);
+        std::swap(row_ptr, other.row_ptr);
+        std::swap(col_ind, other.col_ind);
+        std::swap(host_rows, other.host_rows);
+        std::swap(max_degree, other.max_degree);
+        std::swap(owns_memory, other.owns_memory);
     }
     return *this;
 }
@@ -47,49 +35,40 @@ CsrGraph build_csr_from_edges(const std::vector<int32_t>& row,
                                int32_t num_vertices,
                                bool is_symmetric)
 {
-    const size_t m = row.size();
     CsrGraph graph;
     graph.num_vertices = num_vertices;
-    graph.owns_memory  = true;
-
-    // Allocate unified memory
-    CUDA_CHECK(cudaMallocManaged(&graph.row_ptr, (num_vertices + 1) * sizeof(int32_t)));
-    CUDA_CHECK(cudaMemset(graph.row_ptr, 0, (num_vertices + 1) * sizeof(int32_t)));
-
-    // Count degrees
-    for (size_t i = 0; i < m; ++i) {
-        graph.row_ptr[row[i] + 1]++;
-        if (!is_symmetric && row[i] != col[i]) {
-            graph.row_ptr[col[i] + 1]++;
-        }
-    }
-
-    // Prefix sum → row_ptr
-    for (int32_t v = 0; v < num_vertices; ++v) {
-        graph.row_ptr[v + 1] += graph.row_ptr[v];
-    }
-    graph.num_edges = graph.row_ptr[num_vertices];
-
-    CUDA_CHECK(cudaMallocManaged(&graph.col_ind, graph.num_edges * sizeof(int32_t)));
-
-    // Second pass: fill col_ind
+    const size_t row_bytes = (size_t(num_vertices) + 1) * sizeof(int32_t);
     std::vector<int32_t> offset(num_vertices, 0);
-    for (size_t i = 0; i < m; ++i) {
-        int32_t u = row[i], v = col[i];
-        graph.col_ind[graph.row_ptr[u] + offset[u]++] = v;
-        if (!is_symmetric && u != v) {
-            graph.col_ind[graph.row_ptr[v] + offset[v]++] = u;
-        }
+    CUDA_CHECK(cudaMallocHost(&graph.host_rows, row_bytes));
+    graph.owns_memory = true;
+    auto rows = graph.host_rows;
+    std::fill_n(rows, num_vertices + 1, 0);
+    for (size_t i = 0; i < row.size(); ++i) {
+        rows[row[i] + 1]++;
+        if (!is_symmetric && row[i] != col[i]) rows[col[i] + 1]++;
     }
+    for (int32_t v = 0; v < num_vertices; ++v) {
+        graph.max_degree = std::max(graph.max_degree, rows[v + 1]);
+        rows[v + 1] += rows[v];
+    }
+    graph.num_edges = rows[num_vertices];
+    CUDA_CHECK(cudaMalloc(&graph.row_ptr, row_bytes));
+    CUDA_CHECK(cudaMemcpyAsync(graph.row_ptr, rows, row_bytes, cudaMemcpyHostToDevice));
 
-    // Prefetch to device
-    int device = 0;
-    cudaGetDevice(&device);
-    cudaMemPrefetchAsync(graph.row_ptr, (num_vertices + 1) * sizeof(int32_t),
-                          device, nullptr);
-    cudaMemPrefetchAsync(graph.col_ind, graph.num_edges * sizeof(int32_t),
-                          device, nullptr);
-
+    int32_t* cols = nullptr;
+    if (graph.num_edges) {
+        const size_t col_bytes = size_t(graph.num_edges) * sizeof(int32_t);
+        CUDA_CHECK(cudaMallocHost(&cols, col_bytes));
+        for (size_t i = 0; i < row.size(); ++i) {
+            int32_t u = row[i], v = col[i];
+            cols[rows[u] + offset[u]++] = v;
+            if (!is_symmetric && u != v) cols[rows[v] + offset[v]++] = u;
+        }
+        CUDA_CHECK(cudaMalloc(&graph.col_ind, col_bytes));
+        CUDA_CHECK(cudaMemcpyAsync(graph.col_ind, cols, col_bytes, cudaMemcpyHostToDevice));
+    }
+    CUDA_CHECK(cudaStreamSynchronize(nullptr));
+    if (cols) CUDA_CHECK(cudaFreeHost(cols));
     return graph;
 }
 

@@ -36,7 +36,9 @@ From source `s`, run BFS level by level. At level `t`, every non-tree edge falls
 
 **Key lemma:** once level `t` has been fully scanned, no deeper level can produce a cycle shorter than `2t + 2`. The search can stop immediately — the shortest cycle from source `s` has been found.
 
-**Parallelism:** every vertex at level `t` is processed simultaneously (one warp per vertex). To fill the GPU, multiple sources advance in lockstep — one kernel launch processes *all* active sources at once. Each source maintains an independent BFS tree in a flat unified-memory array.
+**Parallelism:** multiple sources advance in lockstep. The batched kernel assigns four lanes per vertex for graphs of maximum degree at most four and a full warp otherwise. It packs the next frontier directly on the GPU and reduces cycle candidates across the entire level. Device memory holds the CSR, level arrays and queues. Each level returns an eight-byte result to pinned host memory.
+
+See the [T4 profiling report](profile_output/REPORT.md) for benchmark inputs, Nsight Compute counters and Unified Memory migration measurements.
 
 Non-tree edge detection uses a dual-path approach: a fast snapshot read of the neighbor's level, plus an `atomicCAS` whose return value catches cross-block races. This guarantees zero missed detections without global barriers.
 

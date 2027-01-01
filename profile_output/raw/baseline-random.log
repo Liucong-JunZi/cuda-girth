@@ -1,0 +1,10 @@
+  run 1: girth=4  71.034 ms
+  run 2: girth=4  62.497 ms
+  run 3: girth=4  65.932 ms
+  run 4: girth=4  67.574 ms
+  run 5: girth=4  64.291 ms
+  run 6: girth=4  67.531 ms
+  run 7: girth=4  65.770 ms
+  run 8: girth=4  65.020 ms
+  run 9: girth=4  67.545 ms
+avg: 66.355 ms

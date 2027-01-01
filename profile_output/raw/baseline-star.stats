@@ -1,0 +1,27 @@
+Generating SQLite file baseline-star.sqlite from baseline-star.nsys-rep
+Processing [baseline-star.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/um_total_sum.py]... 
+
+ ** Unified Memory Totals Summary (um_total_sum):
+
+ Total HtoD Migration Size (MB)  Total DtoH Migration Size (MB)  Total CPU Page Faults  Total GPU PageFaults  Minimum Virtual Address  Maximum Virtual Address
+ ------------------------------  ------------------------------  ---------------------  --------------------  -----------------------  -----------------------
+                         34.243                          25.919                    136                 1,314  0x7DCFDC000000           0x7DCFDD102000         
+
+Processing [baseline-star.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_mem_size_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Size) (cuda_gpu_mem_size_sum):
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)               Operation              
+ ----------  -----  --------  --------  --------  --------  -----------  ------------------------------------
+     34.243    354     0.097     0.008     0.004     2.097        0.277  [CUDA memcpy Unified Host-to-Device]
+     25.919    180     0.144     0.008     0.004     1.044        0.277  [CUDA memcpy Unified Device-to-Host]
+      8.417      9     0.935     0.004     0.004     4.194        1.848  [CUDA memset]                       
+
+Processing [baseline-star.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances   Avg (ns)     Med (ns)    Min (ns)  Max (ns)   StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  -----------  -----------  --------  ---------  -----------  ----------------------------------------------------------------------------------------------------
+    100.0       21,571,710          6  3,595,285.0  3,310,326.0   638,322  7,342,716  2,559,121.1  cuda_girth::bfs_level_batched_kernel(cuda_girth::CsrGraph, const int *, const int *, int, int, int,…
+

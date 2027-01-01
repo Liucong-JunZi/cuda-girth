@@ -1,0 +1,27 @@
+========= COMPUTE-SANITIZER
+Running main() from /content/cg9e5/b/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from Girth
+[ RUN      ] Girth.Triangle
+[       OK ] Girth.Triangle (376 ms)
+[ RUN      ] Girth.Square
+[       OK ] Girth.Square (1 ms)
+[ RUN      ] Girth.Petersen
+[       OK ] Girth.Petersen (1 ms)
+[ RUN      ] Girth.Tree
+[       OK ] Girth.Tree (1 ms)
+[ RUN      ] Girth.BatchReducesWholeLevel
+[       OK ] Girth.BatchReducesWholeLevel (2 ms)
+[ RUN      ] Girth.BatchCycleAndLongTree
+[       OK ] Girth.BatchCycleAndLongTree (9 ms)
+[ RUN      ] Girth.RandomGraphsAgainstEdgeRemovalOracle
+[       OK ] Girth.RandomGraphsAgainstEdgeRemovalOracle (197 ms)
+[ RUN      ] Girth.PerSource
+[       OK ] Girth.PerSource (2 ms)
+[----------] 8 tests from Girth (594 ms total)
+
+[----------] Global test environment tear-down
+[==========] 8 tests from 1 test suite ran. (594 ms total)
+[  PASSED  ] 8 tests.
+========= ERROR SUMMARY: 0 errors

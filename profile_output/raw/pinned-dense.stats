@@ -1,0 +1,22 @@
+Generating SQLite file pinned-dense.sqlite from pinned-dense.nsys-rep
+Processing [pinned-dense.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/um_total_sum.py]... 
+SKIPPED: pinned-dense.sqlite does not contain CUDA Unified Memory CPU page faults data.
+
+Processing [pinned-dense.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_mem_size_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Size) (cuda_gpu_mem_size_sum):
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  --------  -----------  ----------------------------
+      2.097      6     0.350     0.000     0.000     1.049        0.541  [CUDA memset]               
+      0.526      4     0.132     0.001     0.000     0.524        0.262  [CUDA memcpy Host-to-Device]
+      0.000      4     0.000     0.000     0.000     0.000        0.000  [CUDA memcpy Device-to-Host]
+
+Processing [pinned-dense.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  ---------  ---------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+    100.0        1,420,898          4  355,224.5  355,816.5    16,832   692,433    388,915.2  cuda_girth::bfs_level_batched_kernel(cuda_girth::CsrGraph, int, const int2 *, int, int, int, int *,…
+

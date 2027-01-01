@@ -1,0 +1,135 @@
+pinned 0   run 1: girth=0  1.896 ms
+  run 2: girth=0  1.906 ms
+  run 3: girth=0  1.866 ms
+  run 4: girth=0  1.863 ms
+  run 5: girth=0  1.870 ms
+  run 6: girth=0  1.946 ms
+  run 7: girth=0  1.911 ms
+avg: 1.894 ms
+
+device 0   run 1: girth=0  2.554 ms
+  run 2: girth=0  2.302 ms
+  run 3: girth=0  2.195 ms
+  run 4: girth=0  2.174 ms
+  run 5: girth=0  2.163 ms
+  run 6: girth=0  2.173 ms
+  run 7: girth=0  2.158 ms
+avg: 2.245 ms
+
+queue 0   run 1: girth=0  4.230 ms
+  run 2: girth=0  3.832 ms
+  run 3: girth=0  3.978 ms
+  run 4: girth=0  3.993 ms
+  run 5: girth=0  3.894 ms
+  run 6: girth=0  4.014 ms
+  run 7: girth=0  3.974 ms
+avg: 3.988 ms
+
+tuned 0   run 1: girth=0  2.001 ms
+  run 2: girth=0  2.018 ms
+  run 3: girth=0  1.997 ms
+  run 4: girth=0  1.948 ms
+  run 5: girth=0  1.948 ms
+  run 6: girth=0  1.962 ms
+  run 7: girth=0  1.959 ms
+avg: 1.976 ms
+
+baseline 0   run 1: girth=0  14.352 ms
+  run 2: girth=0  14.995 ms
+  run 3: girth=0  15.559 ms
+  run 4: girth=0  15.314 ms
+  run 5: girth=0  15.114 ms
+  run 6: girth=0  15.542 ms
+  run 7: girth=0  15.045 ms
+avg: 15.132 ms
+
+queue 1   run 1: girth=0  3.974 ms
+  run 2: girth=0  4.022 ms
+  run 3: girth=0  3.903 ms
+  run 4: girth=0  3.866 ms
+  run 5: girth=0  3.775 ms
+  run 6: girth=0  3.964 ms
+  run 7: girth=0  3.992 ms
+avg: 3.928 ms
+
+baseline 1   run 1: girth=0  18.100 ms
+  run 2: girth=0  18.211 ms
+  run 3: girth=0  18.102 ms
+  run 4: girth=0  17.298 ms
+  run 5: girth=0  18.650 ms
+  run 6: girth=0  18.436 ms
+  run 7: girth=0  17.742 ms
+avg: 18.077 ms
+
+tuned 1   run 1: girth=0  2.025 ms
+  run 2: girth=0  2.002 ms
+  run 3: girth=0  1.967 ms
+  run 4: girth=0  1.960 ms
+  run 5: girth=0  1.987 ms
+  run 6: girth=0  1.983 ms
+  run 7: girth=0  1.954 ms
+avg: 1.982 ms
+
+pinned 1   run 1: girth=0  1.952 ms
+  run 2: girth=0  1.952 ms
+  run 3: girth=0  1.944 ms
+  run 4: girth=0  1.935 ms
+  run 5: girth=0  2.167 ms
+  run 6: girth=0  2.221 ms
+  run 7: girth=0  2.195 ms
+avg: 2.052 ms
+
+device 1   run 1: girth=0  2.174 ms
+  run 2: girth=0  2.187 ms
+  run 3: girth=0  2.161 ms
+  run 4: girth=0  2.167 ms
+  run 5: girth=0  2.246 ms
+  run 6: girth=0  2.205 ms
+  run 7: girth=0  2.236 ms
+avg: 2.197 ms
+
+pinned 2   run 1: girth=0  1.958 ms
+  run 2: girth=0  1.917 ms
+  run 3: girth=0  1.949 ms
+  run 4: girth=0  1.929 ms
+  run 5: girth=0  1.892 ms
+  run 6: girth=0  1.957 ms
+  run 7: girth=0  1.909 ms
+avg: 1.930 ms
+
+device 2   run 1: girth=0  2.241 ms
+  run 2: girth=0  2.192 ms
+  run 3: girth=0  2.220 ms
+  run 4: girth=0  2.240 ms
+  run 5: girth=0  2.191 ms
+  run 6: girth=0  2.180 ms
+  run 7: girth=0  2.175 ms
+avg: 2.206 ms
+
+baseline 2   run 1: girth=0  14.861 ms
+  run 2: girth=0  15.151 ms
+  run 3: girth=0  14.829 ms
+  run 4: girth=0  14.942 ms
+  run 5: girth=0  14.683 ms
+  run 6: girth=0  14.325 ms
+  run 7: girth=0  21.187 ms
+avg: 15.711 ms
+
+tuned 2   run 1: girth=0  1.967 ms
+  run 2: girth=0  1.958 ms
+  run 3: girth=0  1.925 ms
+  run 4: girth=0  1.934 ms
+  run 5: girth=0  1.971 ms
+  run 6: girth=0  1.939 ms
+  run 7: girth=0  1.976 ms
+avg: 1.953 ms
+
+queue 2   run 1: girth=0  4.143 ms
+  run 2: girth=0  4.144 ms
+  run 3: girth=0  4.227 ms
+  run 4: girth=0  4.053 ms
+  run 5: girth=0  4.245 ms
+  run 6: girth=0  4.103 ms
+  run 7: girth=0  4.105 ms
+avg: 4.146 ms
+

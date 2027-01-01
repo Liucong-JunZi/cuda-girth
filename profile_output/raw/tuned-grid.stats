@@ -1,0 +1,22 @@
+Generating SQLite file tuned-grid.sqlite from tuned-grid.nsys-rep
+Processing [tuned-grid.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/um_total_sum.py]... 
+SKIPPED: tuned-grid.sqlite does not contain CUDA Unified Memory CPU page faults data.
+
+Processing [tuned-grid.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_mem_size_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Size) (cuda_gpu_mem_size_sum):
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  --------  -----------  ----------------------------
+    134.218      6    22.370     0.000     0.000    67.109       34.655  [CUDA memset]               
+      0.081      4     0.020     0.008     0.000     0.065        0.031  [CUDA memcpy Host-to-Device]
+      0.000      4     0.000     0.000     0.000     0.000        0.000  [CUDA memcpy Device-to-Host]
+
+Processing [tuned-grid.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+    100.0          105,245          4  26,311.3  26,671.5    17,759    34,143      8,719.2  void cuda_girth::bfs_level_batched_kernel<(int)4>(cuda_girth::CsrGraph, int, const int2 *, int, int…
+

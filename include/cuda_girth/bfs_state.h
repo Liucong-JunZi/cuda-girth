@@ -4,8 +4,12 @@
 
 namespace cuda_girth {
 
+struct BatchResult {
+    int32_t next_size;
+    int32_t min_cycle;
+};
+
 /// Device-side BFS state for a single source.
-/// Lives in unified memory; host reads early-stop flags.
 struct BfsState {
     int32_t* levels;           // BFS level of each vertex (-1 = unvisited)
     int32_t* frontier;         // current level vertices, compact
@@ -13,8 +17,8 @@ struct BfsState {
     int32_t  frontier_size;
     int32_t  next_frontier_size;
 
-    int32_t* next_frontier_counter;  // device-side atomic counter for kernel
-    int32_t* global_min_cycle;       // atomicMin'd best cycle (2t+1 or 2t+2)
+    BatchResult* result;
+    BatchResult* host_result;  // pinned
 
     int32_t  source;
     int32_t  num_vertices;

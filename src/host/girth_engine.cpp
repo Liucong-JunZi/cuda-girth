@@ -45,10 +45,10 @@ int32_t girth_single_source(const CsrGraph& graph, int32_t source) {
     while (state.frontier_size > 0) {
         // ---- expand level t → discover non-tree edges ----
         launch_bfs_level(graph, state, stream);
+        CUDA_CHECK(cudaMemcpyAsync(state.host_result, state.result, sizeof(BatchResult),
+                                   cudaMemcpyDeviceToHost, stream));
         CUDA_CHECK(cudaStreamSynchronize(stream));
-
-        // ---- read results from unified memory ----
-        int best = *state.global_min_cycle;
+        int best = state.host_result->min_cycle;
 
         if (best < INT32_MAX) {
             // Kernel scanned ALL of level t.
@@ -59,15 +59,11 @@ int32_t girth_single_source(const CsrGraph& graph, int32_t source) {
         }
 
         // ---- no cycle yet: read next-frontier size, advance to t+1 ----
-        state.next_frontier_size = *state.next_frontier_counter;
+        state.next_frontier_size = state.host_result->next_size;
         state.current_level++;
         state.frontier_size = state.next_frontier_size;
         state.next_frontier_size = 0;
         std::swap(state.frontier, state.next_frontier);
-
-        // Reset detectors for next level
-        *state.global_min_cycle = INT32_MAX;
-        *state.next_frontier_counter = 0;
     }
 
     CUDA_CHECK(cudaStreamDestroy(stream));

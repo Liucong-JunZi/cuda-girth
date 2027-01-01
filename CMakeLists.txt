@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
+set(CMAKE_CUDA_ARCHITECTURES "75;80;86;89;90" CACHE STRING "CUDA architectures")
 project(cuda-girth VERSION 0.1.0 LANGUAGES CXX CUDA)
 
 # ---------------------------------------------------------------------------
@@ -14,7 +15,6 @@ option(CUDA_GIRTH_ENABLE_ITT    "Enable ITT/PTI profiling markers" OFF)
 # ---------------------------------------------------------------------------
 set(CMAKE_CUDA_STANDARD 17)
 set(CMAKE_CUDA_STANDARD_REQUIRED ON)
-set(CMAKE_CUDA_ARCHITECTURES "75;80;86;89;90")
 
 if(CMAKE_CUDA_COMPILER_ID STREQUAL "NVIDIA")
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --expt-relaxed-constexpr")

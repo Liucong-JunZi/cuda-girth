@@ -1,0 +1,90 @@
+Internal ctest changing into directory: /content/cg9e5/b
+UpdateCTestConfiguration  from :/content/cg9e5/b/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/content/cg9e5/b/DartConfiguration.tcl
+Test project /content/cg9e5/b
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: test_csr
+
+1: Test command: /content/cg9e5/b/test_csr
+1: Working Directory: /content/cg9e5/b
+1: Test timeout computed to be: 10000000
+1: Running main() from /content/cg9e5/b/_deps/googletest-src/googletest/src/gtest_main.cc
+1: [==========] Running 4 tests from 1 test suite.
+1: [----------] Global test environment set-up.
+1: [----------] 4 tests from CsrBuilder
+1: [ RUN      ] CsrBuilder.Empty
+1: [       OK ] CsrBuilder.Empty (243 ms)
+1: [ RUN      ] CsrBuilder.Triangle
+1: [       OK ] CsrBuilder.Triangle (2 ms)
+1: [ RUN      ] CsrBuilder.Square
+1: [       OK ] CsrBuilder.Square (2 ms)
+1: [ RUN      ] CsrBuilder.BeginEnd
+1: [       OK ] CsrBuilder.BeginEnd (2 ms)
+1: [----------] 4 tests from CsrBuilder (251 ms total)
+1: 
+1: [----------] Global test environment tear-down
+1: [==========] 4 tests from 1 test suite ran. (251 ms total)
+1: [  PASSED  ] 4 tests.
+1/3 Test #1: test_csr .........................   Passed    0.38 sec
+test 2
+    Start 2: test_bfs
+
+2: Test command: /content/cg9e5/b/test_bfs
+2: Working Directory: /content/cg9e5/b
+2: Test timeout computed to be: 10000000
+2: Running main() from /content/cg9e5/b/_deps/googletest-src/googletest/src/gtest_main.cc
+2: [==========] Running 2 tests from 1 test suite.
+2: [----------] Global test environment set-up.
+2: [----------] 2 tests from BfsState
+2: [ RUN      ] BfsState.InitAndFree
+2: [       OK ] BfsState.InitAndFree (251 ms)
+2: [ RUN      ] BfsState.Move
+2: [       OK ] BfsState.Move (2 ms)
+2: [----------] 2 tests from BfsState (254 ms total)
+2: 
+2: [----------] Global test environment tear-down
+2: [==========] 2 tests from 1 test suite ran. (254 ms total)
+2: [  PASSED  ] 2 tests.
+2/3 Test #2: test_bfs .........................   Passed    0.37 sec
+test 3
+    Start 3: test_girth
+
+3: Test command: /content/cg9e5/b/test_girth
+3: Working Directory: /content/cg9e5/b
+3: Test timeout computed to be: 10000000
+3: Running main() from /content/cg9e5/b/_deps/googletest-src/googletest/src/gtest_main.cc
+3: [==========] Running 8 tests from 1 test suite.
+3: [----------] Global test environment set-up.
+3: [----------] 8 tests from Girth
+3: [ RUN      ] Girth.Triangle
+3: [       OK ] Girth.Triangle (220 ms)
+3: [ RUN      ] Girth.Square
+3: [       OK ] Girth.Square (2 ms)
+3: [ RUN      ] Girth.Petersen
+3: [       OK ] Girth.Petersen (1 ms)
+3: [ RUN      ] Girth.Tree
+3: [       OK ] Girth.Tree (2 ms)
+3: [ RUN      ] Girth.BatchReducesWholeLevel
+3: [       OK ] Girth.BatchReducesWholeLevel (2 ms)
+3: [ RUN      ] Girth.BatchCycleAndLongTree
+3: [       OK ] Girth.BatchCycleAndLongTree (3 ms)
+3: [ RUN      ] Girth.RandomGraphsAgainstEdgeRemovalOracle
+3: [       OK ] Girth.RandomGraphsAgainstEdgeRemovalOracle (148 ms)
+3: [ RUN      ] Girth.PerSource
+3: [       OK ] Girth.PerSource (2 ms)
+3: [----------] 8 tests from Girth (383 ms total)
+3: 
+3: [----------] Global test environment tear-down
+3: [==========] 8 tests from 1 test suite ran. (383 ms total)
+3: [  PASSED  ] 8 tests.
+3/3 Test #3: test_girth .......................   Passed    0.50 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   1.25 sec

@@ -1,0 +1,94 @@
+		Function : _ZN10cuda_girth24bfs_level_batched_kernelILi32EEEvNS_8CsrGraphEiPK4int2iiiPiPS2_PNS_11BatchResultE
+        /*0080*/                   VOTE.ANY R0, PT, !P0 ;                                 /* 0x0000000000007806 */
+        /*05e0*/                   VOTEU.ANY UR6, UPT, PT ;                               /* 0x0000000000067886 */
+        /*0610*/                   POPC R8, UR6 ;                                         /* 0x0000000600087d09 */
+        /*0630*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R19, [UR4], R8 ;            /* 0x00000008ff1319a8 */
+        /*0670*/                   POPC R17, R20 ;                                        /* 0x0000001400117309 */
+        /*0680*/                   SHFL.IDX PT, R16, R19, R18, 0x1f ;                     /* 0x00001f1213107589 */
+        /*0920*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*0950*/                   POPC R5, UR4 ;                                         /* 0x0000000400057d09 */
+        /*0970*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R5, [UR6], R5 ;             /* 0x00000005ff0519a8 */
+        /*09c0*/                   POPC R17, R18 ;                                        /* 0x0000001200117309 */
+        /*09d0*/                   SHFL.IDX PT, R16, R5, R8, 0x1f ;                       /* 0x00001f0805107589 */
+        /*0c70*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*0ca0*/                   POPC R5, UR4 ;                                         /* 0x0000000400057d09 */
+        /*0cc0*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R5, [UR6], R5 ;             /* 0x00000005ff0519a8 */
+        /*0d10*/                   POPC R17, R18 ;                                        /* 0x0000001200117309 */
+        /*0d20*/                   SHFL.IDX PT, R16, R5, R8, 0x1f ;                       /* 0x00001f0805107589 */
+        /*0fc0*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*0ff0*/                   POPC R5, UR4 ;                                         /* 0x0000000400057d09 */
+        /*1010*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R5, [UR6], R5 ;             /* 0x00000005ff0519a8 */
+        /*1060*/                   POPC R17, R18 ;                                        /* 0x0000001200117309 */
+        /*1070*/                   SHFL.IDX PT, R16, R5, R8, 0x1f ;                       /* 0x00001f0805107589 */
+        /*1110*/                   VOTE.ANY R8, PT, PT ;                                  /* 0x0000000000087806 */
+        /*1130*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*1440*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*1470*/                   POPC R5, UR4 ;                                         /* 0x0000000400057d09 */
+        /*1490*/               @P0 ATOMG.E.ADD.STRONG.GPU PT, R5, [UR6], R5 ;             /* 0x00000005ff0509a8 */
+        /*14e0*/                   POPC R11, R14 ;                                        /* 0x0000000e000b7309 */
+        /*14f0*/                   SHFL.IDX PT, R10, R5, R8, 0x1f ;                       /* 0x00001f08050a7589 */
+        /*15b0*/                   VOTE.ANY R5, PT, PT ;                                  /* 0x0000000000057806 */
+        /*15d0*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*1700*/                   VOTE.ANY R0, PT, PT ;                                  /* 0x0000000000007806 */
+		Function : _ZN10cuda_girth24bfs_level_batched_kernelILi4EEEvNS_8CsrGraphEiPK4int2iiiPiPS2_PNS_11BatchResultE
+        /*0080*/                   VOTE.ANY R0, PT, !P0 ;                                 /* 0x0000000000007806 */
+        /*05e0*/                   VOTEU.ANY UR6, UPT, PT ;                               /* 0x0000000000067886 */
+        /*0610*/                   POPC R8, UR6 ;                                         /* 0x0000000600087d09 */
+        /*0630*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R19, [UR4], R8 ;            /* 0x00000008ff1319a8 */
+        /*0670*/                   POPC R17, R20 ;                                        /* 0x0000001400117309 */
+        /*0680*/                   SHFL.IDX PT, R16, R19, R18, 0x1f ;                     /* 0x00001f1213107589 */
+        /*0920*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*0950*/                   POPC R5, UR4 ;                                         /* 0x0000000400057d09 */
+        /*0970*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R5, [UR6], R5 ;             /* 0x00000005ff0519a8 */
+        /*09c0*/                   POPC R17, R18 ;                                        /* 0x0000001200117309 */
+        /*09d0*/                   SHFL.IDX PT, R16, R5, R8, 0x1f ;                       /* 0x00001f0805107589 */
+        /*0c70*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*0ca0*/                   POPC R5, UR4 ;                                         /* 0x0000000400057d09 */
+        /*0cc0*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R5, [UR6], R5 ;             /* 0x00000005ff0519a8 */
+        /*0d10*/                   POPC R17, R18 ;                                        /* 0x0000001200117309 */
+        /*0d20*/                   SHFL.IDX PT, R16, R5, R8, 0x1f ;                       /* 0x00001f0805107589 */
+        /*0fc0*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*0ff0*/                   POPC R5, UR4 ;                                         /* 0x0000000400057d09 */
+        /*1010*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R5, [UR6], R5 ;             /* 0x00000005ff0519a8 */
+        /*1060*/                   POPC R17, R18 ;                                        /* 0x0000001200117309 */
+        /*1070*/                   SHFL.IDX PT, R16, R5, R8, 0x1f ;                       /* 0x00001f0805107589 */
+        /*1110*/                   VOTE.ANY R8, PT, PT ;                                  /* 0x0000000000087806 */
+        /*1130*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*1440*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*1470*/                   POPC R5, UR4 ;                                         /* 0x0000000400057d09 */
+        /*1490*/               @P0 ATOMG.E.ADD.STRONG.GPU PT, R5, [UR6], R5 ;             /* 0x00000005ff0509a8 */
+        /*14e0*/                   POPC R11, R14 ;                                        /* 0x0000000e000b7309 */
+        /*14f0*/                   SHFL.IDX PT, R10, R5, R8, 0x1f ;                       /* 0x00001f08050a7589 */
+        /*15b0*/                   VOTE.ANY R5, PT, PT ;                                  /* 0x0000000000057806 */
+        /*15d0*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*16a0*/                   VOTE.ANY R0, PT, PT ;                                  /* 0x0000000000007806 */
+        /*04d0*/                   VOTEU.ANY UR6, UPT, PT ;                               /* 0x0000000000067886 */
+        /*0500*/                   POPC R2, UR6 ;                                         /* 0x0000000600027d09 */
+        /*0520*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R2, [UR4], R2 ;             /* 0x00000002ff0219a8 */
+        /*0550*/                   POPC R15, R16 ;                                        /* 0x00000010000f7309 */
+        /*0560*/                   SHFL.IDX PT, R14, R2, R13, 0x1f ;                      /* 0x00001f0d020e7589 */
+        /*07d0*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*0800*/                   POPC R2, UR4 ;                                         /* 0x0000000400027d09 */
+        /*0820*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R2, [UR6], R2 ;             /* 0x00000002ff0219a8 */
+        /*0850*/                   POPC R15, R16 ;                                        /* 0x00000010000f7309 */
+        /*0860*/                   SHFL.IDX PT, R14, R2, R13, 0x1f ;                      /* 0x00001f0d020e7589 */
+        /*0ad0*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*0b00*/                   POPC R2, UR4 ;                                         /* 0x0000000400027d09 */
+        /*0b20*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R2, [UR6], R2 ;             /* 0x00000002ff0219a8 */
+        /*0b50*/                   POPC R15, R16 ;                                        /* 0x00000010000f7309 */
+        /*0b60*/                   SHFL.IDX PT, R14, R2, R13, 0x1f ;                      /* 0x00001f0d020e7589 */
+        /*0dd0*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*0e00*/                   POPC R2, UR4 ;                                         /* 0x0000000400027d09 */
+        /*0e20*/               @P1 ATOMG.E.ADD.STRONG.GPU PT, R2, [UR6], R2 ;             /* 0x00000002ff0219a8 */
+        /*0e50*/                   POPC R15, R16 ;                                        /* 0x00000010000f7309 */
+        /*0e60*/                   SHFL.IDX PT, R14, R2, R13, 0x1f ;                      /* 0x00001f0d020e7589 */
+        /*0f00*/                   VOTE.ANY R6, PT, PT ;                                  /* 0x0000000000067806 */
+        /*0f20*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*1210*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*1240*/                   POPC R2, UR4 ;                                         /* 0x0000000400027d09 */
+        /*1260*/               @P0 ATOMG.E.ADD.STRONG.GPU PT, R2, [UR6], R2 ;             /* 0x00000002ff0209a8 */
+        /*1290*/                   POPC R7, R12 ;                                         /* 0x0000000c00077309 */
+        /*12a0*/                   SHFL.IDX PT, R6, R2, R11, 0x1f ;                       /* 0x00001f0b02067589 */
+        /*1360*/                   VOTE.ANY R2, PT, PT ;                                  /* 0x0000000000027806 */
+        /*1380*/                   VOTEU.ANY UR4, UPT, PT ;                               /* 0x0000000000047886 */
+        /*14b0*/                   VOTE.ANY R0, PT, PT ;                                  /* 0x0000000000007806 */

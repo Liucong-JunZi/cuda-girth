@@ -1,219 +1,106 @@
-/// batch_engine.cpp
-///
-/// Host-side multi-source lockstep BFS engine.
-///
-/// Strategy:
-///   1. Pack S source vertices into a single batch.
-///   2. All sources advance level-by-level together — one kernel launch per level.
-///   3. Each warp handles one (source_id, vertex) pair.
-///   4. Per-source lemma pruning: once min_cycle[s] < INF, source s is done.
-///   5. After kernel: read per-source results, pack next frontier for active sources.
-
+/// Multi-source lockstep BFS with device-side frontier packing.
 #include "cuda_girth/girth_engine.h"
 #include "cuda_girth/batch_state.h"
 #include "cuda_girth/timer.h"
 #include <algorithm>
-#include <cstring>
+#include <utility>
 
 namespace cuda_girth {
 
-// ---- kernel launchers ----
 void launch_bfs_level_batched(const CsrGraph& graph, BatchState& batch,
-                               cudaStream_t stream);
-
-// ===========================================================================
-// Memory helpers
-// ===========================================================================
-static size_t gpu_free_mem() {
-    size_t free_bytes, total_bytes;
-    cudaMemGetInfo(&free_bytes, &total_bytes);
-    return free_bytes;
-}
+                              cudaStream_t stream);
 
 static int32_t calc_batch_size(int32_t num_vertices) {
-    // Each source costs ~4 * V * sizeof(int32) bytes (levels + next_frontier + source_ids + frontier).
-    // Leave 20% margin.
-    size_t free_bytes = gpu_free_mem();
-    size_t per_source = 4ull * num_vertices * sizeof(int32_t);
-    if (per_source == 0) per_source = 1;
-    int32_t max_by_mem = static_cast<int32_t>((free_bytes * 8 / 10) / per_source);
-    if (max_by_mem < 1) max_by_mem = 1;
-    return std::min(max_by_mem, num_vertices);
+    size_t free_bytes, total_bytes;
+    CUDA_CHECK(cudaMemGetInfo(&free_bytes, &total_bytes));
+    // One level and two (source, vertex) queues per source. Leave 20% free.
+    size_t per_source = size_t(num_vertices) * (sizeof(int32_t) + 2 * sizeof(int2));
+    size_t capacity = free_bytes * 8 / 10 / per_source;
+    return std::max<size_t>(1, std::min<size_t>(capacity, num_vertices));
 }
-
-// ===========================================================================
-// BatchState implementation
-// ===========================================================================
-BatchState::BatchState()
-    : num_sources(0), num_vertices(0), current_level(0),
-      levels(nullptr), min_cycle(nullptr), active(nullptr),
-      next_size(nullptr), next_frontier(nullptr),
-      source_ids(nullptr), frontier(nullptr), total_frontier_size(0),
-      batch_start(0)
-{}
 
 BatchState::~BatchState() { free(); }
 
 void BatchState::init(int32_t batch_start_, int32_t batch_size,
-                       const CsrGraph& graph) {
+                      const CsrGraph& graph) {
     free();
-    num_sources   = batch_size;
-    num_vertices  = graph.num_vertices;
+    num_sources = total_frontier_size = batch_size;
+    num_vertices = graph.num_vertices;
     current_level = 0;
-    batch_start   = batch_start_;
-
-    int32_t S = num_sources;
-    int32_t V = num_vertices;
-
-    CUDA_CHECK(cudaMallocManaged(&levels,       S * V * sizeof(int32_t)));
-    CUDA_CHECK(cudaMallocManaged(&min_cycle,    S * sizeof(int32_t)));
-    CUDA_CHECK(cudaMallocManaged(&active,       S * sizeof(int32_t)));
-    CUDA_CHECK(cudaMallocManaged(&next_size,    S * sizeof(int32_t)));
-    CUDA_CHECK(cudaMallocManaged(&next_frontier, S * V * sizeof(int32_t)));
-
-    // source_ids and frontier — max possible size is S * V (all vertices in frontier)
-    CUDA_CHECK(cudaMallocManaged(&source_ids, S * V * sizeof(int32_t)));
-    CUDA_CHECK(cudaMallocManaged(&frontier,    S * V * sizeof(int32_t)));
-
-    // Initialize per-source state
-    // 1. Bulk memset levels to -1 on device (avoids S*V host writes)
-    CUDA_CHECK(cudaMemset(levels, 0xFF, S * V * sizeof(int32_t)));
-
-    // 2. Per-source setup: source vertex → level 0, initial frontier
-    for (int32_t s = 0; s < S; ++s) {
-        int32_t global_src = batch_start + s;
-        levels[s * V + global_src] = 0;
-
-        min_cycle[s]     = INT32_MAX;
-        active[s]        = 1;
-        next_size[s]     = 0;
-
-        source_ids[s] = s;
-        frontier[s]   = global_src;
-    }
-    total_frontier_size = S;
-
-    // 3. Prefetch to device
-    int device = 0;
-    cudaGetDevice(&device);
-    cudaMemPrefetchAsync(levels,       S * V * sizeof(int32_t), device, nullptr);
-    cudaMemPrefetchAsync(min_cycle,    S * sizeof(int32_t),     device, nullptr);
-    cudaMemPrefetchAsync(next_size,    S * sizeof(int32_t),     device, nullptr);
-    cudaMemPrefetchAsync(source_ids,   S * V * sizeof(int32_t), device, nullptr);
-    cudaMemPrefetchAsync(frontier,     S * V * sizeof(int32_t), device, nullptr);
+    batch_start = batch_start_;
+    size_t count = size_t(batch_size) * num_vertices;
+    CUDA_CHECK(cudaMalloc(&levels, count * sizeof(int32_t)));
+    CUDA_CHECK(cudaMalloc(&frontier, count * sizeof(int2)));
+    CUDA_CHECK(cudaMalloc(&next_frontier, count * sizeof(int2)));
+    CUDA_CHECK(cudaMalloc(&result, sizeof(BatchResult)));
+    CUDA_CHECK(cudaMemset(levels, 0xff, count * sizeof(int32_t)));
 }
 
 void BatchState::free() {
-    auto sf = [](int32_t*& p) { if (p) { cudaFree(p); p = nullptr; } };
-    sf(levels);       sf(min_cycle);   sf(active);
-    sf(next_size);    sf(next_frontier);
-    sf(source_ids);   sf(frontier);
+    if (levels) cudaFree(std::exchange(levels, nullptr));
+    if (frontier) cudaFree(std::exchange(frontier, nullptr));
+    if (next_frontier) cudaFree(std::exchange(next_frontier, nullptr));
+    if (result) cudaFree(std::exchange(result, nullptr));
 }
 
-BatchState::BatchState(BatchState&& o) noexcept
-    : num_sources(o.num_sources), num_vertices(o.num_vertices),
-      current_level(o.current_level),
-      levels(o.levels), min_cycle(o.min_cycle), active(o.active),
-      next_size(o.next_size), next_frontier(o.next_frontier),
-      source_ids(o.source_ids), frontier(o.frontier),
-      total_frontier_size(o.total_frontier_size), batch_start(o.batch_start)
-{
-    o.levels = o.min_cycle = o.active = nullptr;
-    o.next_size = o.next_frontier = nullptr;
-    o.source_ids = o.frontier = nullptr;
-}
+BatchState::BatchState(BatchState&& o) noexcept { *this = std::move(o); }
 
 BatchState& BatchState::operator=(BatchState&& o) noexcept {
     if (this != &o) {
         free();
-        num_sources = o.num_sources; num_vertices = o.num_vertices;
+        num_sources = o.num_sources;
+        num_vertices = o.num_vertices;
         current_level = o.current_level;
-        levels = o.levels; min_cycle = o.min_cycle; active = o.active;
-        next_size = o.next_size; next_frontier = o.next_frontier;
-        source_ids = o.source_ids; frontier = o.frontier;
-        total_frontier_size = o.total_frontier_size; batch_start = o.batch_start;
-        o.levels = o.min_cycle = o.active = nullptr;
-        o.next_size = o.next_frontier = nullptr;
-        o.source_ids = o.frontier = nullptr;
+        batch_start = o.batch_start;
+        total_frontier_size = o.total_frontier_size;
+        levels = std::exchange(o.levels, nullptr);
+        frontier = std::exchange(o.frontier, nullptr);
+        next_frontier = std::exchange(o.next_frontier, nullptr);
+        result = std::exchange(o.result, nullptr);
     }
     return *this;
 }
 
-// ===========================================================================
-// Batched girth computation
-// ===========================================================================
 int32_t girth_batched(const CsrGraph& graph, int32_t batch_start,
-                       int32_t batch_size) {
+                      int32_t batch_size) {
+    if (batch_size == 0) return 0;
     BatchState batch;
     batch.init(batch_start, batch_size, graph);
-
     cudaStream_t stream;
     CUDA_CHECK(cudaStreamCreate(&stream));
-
-    int32_t g_min = INT32_MAX;
-
+    BatchResult* result;
+    CUDA_CHECK(cudaMallocHost(&result, sizeof(BatchResult)));
+    *result = {0, INT32_MAX};
+    CUDA_CHECK(cudaMemcpyAsync(batch.result, result, sizeof(BatchResult), cudaMemcpyHostToDevice, stream));
     while (batch.total_frontier_size > 0) {
-        // ---- one kernel launch for ALL sources at this level ----
         launch_bfs_level_batched(graph, batch, stream);
+        // Only the counters need to cross the PCIe bus.
+        CUDA_CHECK(cudaMemcpyAsync(result, batch.result, sizeof(BatchResult), cudaMemcpyDeviceToHost, stream));
         CUDA_CHECK(cudaStreamSynchronize(stream));
-
-        // ---- read per-source results ----
-        for (int32_t s = 0; s < batch_size; ++s) {
-            if (!batch.active[s]) continue;
-
-            if (batch.min_cycle[s] < INT32_MAX) {
-                // Lemma: found a cycle for this source — deeper levels can't beat it
-                batch.active[s] = 0;
-                if (batch.min_cycle[s] < g_min) {
-                    g_min = batch.min_cycle[s];
-                }
-            }
-        }
-
-        // ---- build next level's compact frontier ----
-        batch.total_frontier_size = 0;
-        for (int32_t s = 0; s < batch_size; ++s) {
-            if (!batch.active[s]) continue;
-
-            int32_t ns = batch.next_size[s];
-            if (ns == 0) {
-                // No next frontier — source hit a dead end (tree component)
-                batch.active[s] = 0;
-                continue;
-            }
-
-            // Copy this source's next_frontier into the compact global frontier
-            int32_t* src_next = batch.next_frontier + s * batch.num_vertices;
-            for (int32_t i = 0; i < ns; ++i) {
-                int32_t pos = batch.total_frontier_size++;
-                batch.source_ids[pos] = s;
-                batch.frontier[pos]    = src_next[i];
-            }
-
-            batch.next_size[s]     = 0;   // reset for next kernel
-        }
-
-        batch.current_level++;
+        // The whole level has reduced both odd and even candidates. No deeper
+        // level in this batch can beat either one.
+        if (result->min_cycle < INT32_MAX) break;
+        batch.total_frontier_size = result->next_size;
+        std::swap(batch.frontier, batch.next_frontier);
+        ++batch.current_level;
     }
-
     CUDA_CHECK(cudaStreamDestroy(stream));
-    return (g_min == INT32_MAX) ? 0 : g_min;
+    int32_t best = result->min_cycle;
+    CUDA_CHECK(cudaFreeHost(result));
+    return best == INT32_MAX ? 0 : best;
 }
 
-// ===========================================================================
-// All sources (batched)
-// ===========================================================================
 int32_t girth_all_sources_batched(const CsrGraph& graph) {
     int32_t V = graph.num_vertices;
+    if (V == 0) return 0;
     int32_t batch_sz = calc_batch_size(V);
-
     int32_t g_min = INT32_MAX;
     for (int32_t start = 0; start < V; start += batch_sz) {
         int32_t n = std::min(batch_sz, V - start);
         int32_t g = girth_batched(graph, start, n);
         if (g > 0 && g < g_min) {
             g_min = g;
-            if (g_min == 3) break;  // triangle → can't be shorter
+            if (g_min == 3) break;
         }
     }
     return (g_min == INT32_MAX) ? 0 : g_min;
