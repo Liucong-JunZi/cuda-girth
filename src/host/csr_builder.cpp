@@ -1,6 +1,7 @@
 #include "cuda_girth/csr_graph.h"
 #include "cuda_girth/timer.h"
 #include <algorithm>
+#include <cstring>
 #include <utility>
 
 namespace cuda_girth {
@@ -48,22 +49,37 @@ CsrGraph build_csr_from_edges(const std::vector<int32_t>& row,
         if (!is_symmetric && row[i] != col[i]) rows[col[i] + 1]++;
     }
     for (int32_t v = 0; v < num_vertices; ++v) {
-        graph.max_degree = std::max(graph.max_degree, rows[v + 1]);
         rows[v + 1] += rows[v];
     }
-    graph.num_edges = rows[num_vertices];
-    CUDA_CHECK(cudaMalloc(&graph.row_ptr, row_bytes));
-    CUDA_CHECK(cudaMemcpyAsync(graph.row_ptr, rows, row_bytes, cudaMemcpyHostToDevice));
 
     int32_t* cols = nullptr;
-    if (graph.num_edges) {
-        const size_t col_bytes = size_t(graph.num_edges) * sizeof(int32_t);
-        CUDA_CHECK(cudaMallocHost(&cols, col_bytes));
+    if (rows[num_vertices]) {
+        CUDA_CHECK(cudaMallocHost(&cols, size_t(rows[num_vertices]) * sizeof(int32_t)));
         for (size_t i = 0; i < row.size(); ++i) {
             int32_t u = row[i], v = col[i];
             cols[rows[u] + offset[u]++] = v;
             if (!is_symmetric && u != v) cols[rows[v] + offset[v]++] = u;
         }
+        // Compact in place. The destination can overlap the original row.
+        for (int32_t v = 0; v < num_vertices; ++v) {
+            auto first = cols + rows[v];
+            auto last = cols + rows[v + 1];
+            std::sort(first, last);
+            int32_t degree = std::unique(first, last) - first;
+            rows[v] = graph.num_edges;
+            if (degree && cols + rows[v] != first) {
+                std::memmove(cols + rows[v], first, degree * sizeof(int32_t));
+            }
+            graph.num_edges += degree;
+            graph.max_degree = std::max(graph.max_degree, degree);
+        }
+        rows[num_vertices] = graph.num_edges;
+    }
+
+    CUDA_CHECK(cudaMalloc(&graph.row_ptr, row_bytes));
+    CUDA_CHECK(cudaMemcpyAsync(graph.row_ptr, rows, row_bytes, cudaMemcpyHostToDevice));
+    if (graph.num_edges) {
+        const size_t col_bytes = size_t(graph.num_edges) * sizeof(int32_t);
         CUDA_CHECK(cudaMalloc(&graph.col_ind, col_bytes));
         CUDA_CHECK(cudaMemcpyAsync(graph.col_ind, cols, col_bytes, cudaMemcpyHostToDevice));
     }

@@ -48,6 +48,24 @@ TEST(Girth, Petersen) {
     EXPECT_EQ(g_val, 5);
 }
 
+TEST(Girth, PetersenRepeatedAndReversedEdges) {
+    std::vector<int32_t> src, dst;
+    auto add_edge = [&](int32_t u, int32_t v) {
+        src.insert(src.end(), {u, v, u});
+        dst.insert(dst.end(), {v, u, v});
+    };
+    for (int i = 0; i < 5; ++i) {
+        add_edge(i, (i + 1) % 5);
+        add_edge(i, i + 5);
+        add_edge(i + 5, (i + 2) % 5 + 5);
+    }
+    auto g = build_csr_undirected(10, src, dst);
+    EXPECT_EQ(g.num_edges, 30);
+    EXPECT_EQ(g.max_degree, 3);
+    for (int v = 0; v < 10; ++v) EXPECT_EQ(g.degree(v), 3);
+    EXPECT_EQ(girth_all_sources(g), 5);
+}
+
 TEST(Girth, Tree) {
     // A tree has no cycle → girth = 0
     std::vector<int32_t> src = {0, 0, 1, 1};

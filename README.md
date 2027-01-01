@@ -75,7 +75,7 @@ Non-tree edge detection uses a dual-path approach: a fast snapshot read of the n
 | `girth_per_source(G)` | `dict[int, int]` — local girth per vertex |
 | `validate_graph(G)` | raises on unsupported input |
 
-`G` must be a `networkx.Graph` — undirected, simple (no loops, no multi-edges).
+`G` must be a simple undirected `networkx.Graph` with integer labels `0` through `n-1` in any insertion order. Use `nx.convert_node_labels_to_integers(G)` to relabel other graphs. A supplied `source` must be a Python `int` in that range. Boolean values are rejected.
 
 ## Benchmarks
 

@@ -13,6 +13,10 @@ validate_graph(G)      → None
     Check graph validity, raise on unsupported input.
 """
 
+from __future__ import annotations
+
+from numbers import Integral
+
 import networkx as nx
 
 from .bridge import nx_to_csr
@@ -35,6 +39,10 @@ class CsrGraph:
 
     def girth(self, source: int | None = None) -> int:
         if source is not None:
+            if not isinstance(source, int) or isinstance(source, bool):
+                raise ValueError("source must be an integer vertex ID, excluding bool")
+            if not 0 <= source < self._num_vertices:
+                raise ValueError(f"source must satisfy 0 <= source < {self._num_vertices}")
             return _core.compute_girth_single(self._indptr, self._indices, source)
         return _core.compute_girth_all(self._indptr, self._indices)
 
@@ -83,3 +91,9 @@ def validate_graph(G: nx.Graph) -> None:
         raise ValueError("Self-loops are not supported")
     if G.is_multigraph():
         raise ValueError("Multi-graphs are not supported")
+    n = G.number_of_nodes()
+    if any(not isinstance(v, Integral) or isinstance(v, bool) or not 0 <= v < n for v in G):
+        raise ValueError(
+            "Nodes must be labeled with consecutive integers 0..n-1. "
+            "Use nx.convert_node_labels_to_integers(G) to relabel the graph."
+        )

@@ -18,7 +18,7 @@ def nx_to_csr(G: nx.Graph) -> Tuple[np.ndarray, np.ndarray]:
     # to_scipy_sparse_array produces a symmetric CSR for undirected graphs.
     # Use int32 to match GPU kernel expectations.
     csr: csr_matrix = nx.to_scipy_sparse_array(
-        G, dtype=np.int32, format="csr"
+        G, nodelist=range(len(G)), dtype=np.int32, format="csr"
     )
     # Ensure contiguous (normally already true for fresh CSR)
     indptr  = np.ascontiguousarray(csr.indptr,  dtype=np.int32)
