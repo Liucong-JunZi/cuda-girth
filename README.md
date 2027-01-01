@@ -25,6 +25,25 @@ from cuda_girth import girth_per_source
 print(girth_per_source(G))  # → {0: 5, 1: 5, ..., 9: 5}
 ```
 
+## NetworkX backend
+
+Install the package before importing NetworkX 3.2 or newer. Restart an existing Python session after installation so NetworkX discovers the entry points.
+
+```python
+import math
+import networkx as nx
+
+assert nx.girth(nx.petersen_graph(), backend="cuda_girth") == 5
+assert nx.girth(nx.cycle_graph(["a", "b", "c"]), backend="cuda_girth") == 3
+assert nx.girth(nx.path_graph(4), backend="cuda_girth") == math.inf
+```
+
+The backend implements global `nx.girth` for undirected simple graphs with arbitrary hashable node labels. It ignores edge weights. A self-loop gives `1`, and an empty graph or forest gives `math.inf`. NetworkX raises `NetworkXNotImplemented` for directed graphs and multigraphs. The direct `cuda_girth.girth` API below keeps its integer-label requirement and returns `0` for forests.
+
+Explicit `backend="cuda_girth"` requires that backend to handle the call. For automatic CPU fallback, set `NETWORKX_BACKEND_PRIORITY=cuda_girth` before importing NetworkX (use `NETWORKX_AUTOMATIC_BACKENDS` on 3.2), then call `nx.girth(G)` without `backend=`. The backend declines CUDA work when a compatible device is unavailable or the CSR exceeds its signed 32-bit limits. It handles edgeless graphs and self-loops on the host.
+
+Repeated calls on the same graph reuse unweighted host CSR arrays when `nx.config.cache_converted_graphs` is enabled (available in NetworkX 3.3, on by default since 3.4). Use graph methods such as `G.add_edge()` and `G.remove_edge()` so NetworkX invalidates cached conversions. Live graph views are converted on each call to track changes to the parent graph. CUDA still uploads the CSR and computes the result on every nontrivial call.
+
 ## Algorithm
 
 From source `s`, run BFS level by level. At level `t`, every non-tree edge falls into one of two cases:

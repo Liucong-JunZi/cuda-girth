@@ -1,3 +1,4 @@
+#include <cuda_runtime.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/numpy.h>
 #include <pybind11/stl.h>
@@ -72,6 +73,15 @@ static py::array_t<int32_t> compute_girth_per_source(
 // ---------------------------------------------------------------------------
 PYBIND11_MODULE(_core, m) {
     m.doc() = "CUDA-accelerated exact girth computation";
+
+    // Let NetworkX skip this backend before any device allocation on CPU hosts.
+    m.def("cuda_available", [] {
+        int device;
+        cudaDeviceProp props;
+        return cudaGetDevice(&device) == cudaSuccess &&
+               cudaGetDeviceProperties(&props, device) == cudaSuccess &&
+               (props.major > 7 || (props.major == 7 && props.minor >= 5));
+    });
 
     m.def("compute_girth_single", &compute_girth_single,
           py::arg("indptr"), py::arg("indices"), py::arg("source"),
